@@ -66,6 +66,35 @@ a{color:inherit}
 .menu-btn{display:none;background:transparent;border:1.5px solid rgba(141,236,180,.4);color:var(--cream);border-radius:999px;padding:8px 12px;font:inherit;font-weight:700;font-size:13px}
 
 .hero{position:relative;min-height:calc(100svh - 58px);display:grid;grid-template-columns:minmax(0,1.15fr) minmax(280px,.85fr);gap:clamp(24px,4vw,64px);align-items:center;padding:clamp(28px,6vh,72px) clamp(18px,4vw,48px) clamp(40px,8vh,80px);overflow:hidden}
+.hero canvas#field{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.hero-copy,.portrait-stage{position:relative;z-index:1}
+.hero-copy>*{animation:rise .8s cubic-bezier(.2,.8,.1,1) both}
+.hero-copy>*:nth-child(2){animation-delay:.08s}
+.hero-copy>*:nth-child(3){animation-delay:.16s}
+.hero-copy>*:nth-child(4){animation-delay:.24s}
+.hero-copy>*:nth-child(5){animation-delay:.32s}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+.portrait-stage{justify-self:end;width:min(100%,520px);display:grid;place-items:center;perspective:900px}
+.hero-portrait{position:relative;transform-style:preserve-3d;transition:transform .18s ease-out;animation:arch 1.15s .12s cubic-bezier(.2,.8,.1,1) both}
+.hero-portrait::after{content:"";position:absolute;inset:-14px;border-radius:999px 999px 42px 42px;border:1px solid rgba(141,236,180,.55);box-shadow:0 0 28px rgba(65,176,110,.28);animation:glow 3.4s ease-in-out infinite;pointer-events:none}
+@keyframes arch{from{clip-path:inset(100% 0 0 0 round 999px 999px 28px 28px);transform:translateY(28px)}to{clip-path:inset(-8% -8% -8% -8% round 0);transform:none}}
+@keyframes glow{0%,100%{opacity:.45;transform:scale(1)}50%{opacity:1;transform:scale(1.015)}}
+.rail{overflow:hidden;border-block:1px solid rgba(141,236,180,.16);background:#10183a}
+.rail-track{display:flex;width:max-content;gap:0;animation:rail 28s linear infinite}
+.rail-track span{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:rgba(255,245,224,.72);padding:14px 22px;white-space:nowrap}
+.rail-track span::after{content:"✦";color:var(--mint);margin-left:22px}
+@keyframes rail{to{transform:translateX(-50%)}}
+.counts{display:flex;gap:12px;flex-wrap:wrap;margin:0 0 28px}
+.count{min-width:150px;border:1px solid rgba(141,236,180,.22);border-radius:16px;padding:16px 18px;background:rgba(255,245,224,.03)}
+.count b{display:block;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:32px;color:var(--mint);font-weight:600}
+.count span{font-size:13px;color:rgba(255,245,224,.72)}
+.sec .sec-head,.card,.work,.skills li,.count{opacity:0;transform:translateY(22px);transition:opacity .7s cubic-bezier(.2,.8,.1,1),transform .7s cubic-bezier(.2,.8,.1,1),border-color .3s,background .3s}
+.sec.in-view .sec-head,.sec.in-view .card,.sec.in-view .work,.sec.in-view .skills li,.sec.in-view .count{opacity:1;transform:none}
+.sec.in-view .card:nth-child(2),.sec.in-view .work:nth-child(2){transition-delay:.06s}
+.sec.in-view .work:nth-child(3){transition-delay:.1s}
+.sec.in-view .work:nth-child(4){transition-delay:.14s}
+.work:hover .arrow{transform:translateX(3px)}
+.arrow{transition:transform .25s ease}
 .kicker{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:11px;font-weight:600;letter-spacing:.38em;text-transform:uppercase;color:var(--mint);margin:0 0 18px}
 .cream .kicker{color:var(--navy)}
 h1{font-weight:900;letter-spacing:-.055em;line-height:.88;font-size:clamp(56px,8vw,112px);margin:0 0 18px}
@@ -79,7 +108,7 @@ h1 span{display:block}
 .btn:hover{background:var(--mint)}
 .btn.ghost{background:transparent;color:var(--cream);border:1.5px solid rgba(255,245,224,.45)}
 .btn.ghost:hover{border-color:var(--mint);color:var(--mint);background:transparent}
-.hero-portrait{justify-self:end;width:min(100%,440px);margin:0;padding:7px;border-radius:999px 999px 34px 34px;background:linear-gradient(165deg,var(--mint) 0%,var(--green) 46%,#1c2d62 100%);box-shadow:0 28px 64px -30px rgba(0,0,0,.7)}
+.hero-portrait{width:min(100%,440px);margin:0;padding:7px;border-radius:999px 999px 34px 34px;background:linear-gradient(165deg,var(--mint) 0%,var(--green) 46%,#1c2d62 100%);box-shadow:0 28px 64px -30px rgba(0,0,0,.7)}
 .hero-portrait img{width:100%;height:auto;aspect-ratio:4/5.3;object-fit:cover;object-position:50% 16%;border-radius:999px 999px 28px 28px;border:3px solid var(--navy);background:#d9cbb0}
 
 .sec{padding:clamp(64px,10vh,112px) clamp(18px,4vw,48px)}
@@ -141,14 +170,17 @@ a.card:hover{transform:translateY(-4px);border-color:var(--forest)}
   .nav-links.open{display:flex;flex-direction:column;align-items:stretch;position:absolute;top:62px;left:12px;right:12px;background:#10183a;border:1px solid rgba(141,236,180,.25);border-radius:18px;padding:12px}
   .nav-links.open a{padding:12px}
   .hero{grid-template-columns:1fr;min-height:auto;padding-top:20px;gap:18px}
-  .hero-portrait{order:-1;justify-self:center;width:min(68vw,260px)}
+  .portrait-stage{order:-1;justify-self:center;width:min(78vw,300px)}
+  .hero-portrait{width:min(68vw,260px)}
   h1{font-size:clamp(44px,13vw,64px)}
   .ai-grid,.work-grid,.about{grid-template-columns:1fr}
   .card.feature{min-height:0}
 }
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
-  .card,.work{transition:none}
+  .hero-copy>*,.hero-portrait,.hero-portrait::after,.rail-track{animation:none}
+  .sec .sec-head,.card,.work,.skills li,.count{opacity:1;transform:none;transition:none}
+  .card,.work,.hero-portrait{transition:none}
   a.card:hover,.work:hover{transform:none}
 }
 </style>
@@ -169,7 +201,8 @@ a.card:hover{transform:translateY(-4px);border-color:var(--forest)}
 
 <main id="main">
   <section class="hero" id="hero">
-    <div>
+    <canvas id="field" aria-hidden="true"></canvas>
+    <div class="hero-copy">
       <p class="kicker">AI Solutions Engineer</p>
       <h1><span>Robert</span><span>Edumoh</span></h1>
       <p class="role">Full-stack developer and founder of The Boost Nation.</p>
@@ -182,10 +215,18 @@ a.card:hover{transform:translateY(-4px);border-color:var(--forest)}
         <a class="btn ghost" href="mailto:robert@theboostnation.space?subject=CV%20request&amp;body=Hi%20Robert%2C%20please%20send%20me%20your%20CV.">Request CV</a>
       </div>
     </div>
-    <figure class="hero-portrait">
-      <img src="robert.jpg" width="880" height="1166" alt="Portrait of Robert Edumoh" decoding="async">
-    </figure>
+    <div class="portrait-stage" id="portraitStage">
+      <figure class="hero-portrait" id="portrait">
+        <img src="robert.jpg" width="880" height="1166" alt="Portrait of Robert Edumoh" decoding="async">
+      </figure>
+    </div>
   </section>
+
+  <div class="rail" aria-hidden="true">
+    <div class="rail-track">
+      <span>Mindspace</span><span>TBN Cut</span><span>Mail</span><span>Pendulum Wealth</span><span>Bike Savvy</span><span>BE THE LIGHT</span><span>Mindspace</span><span>TBN Cut</span><span>Mail</span><span>Pendulum Wealth</span><span>Bike Savvy</span><span>BE THE LIGHT</span>
+    </div>
+  </div>
 
   <section class="sec cream" id="ai">
     <div class="sec-head">
@@ -237,6 +278,11 @@ a.card:hover{transform:translateY(-4px);border-color:var(--forest)}
         <h2>Client and product builds.</h2>
       </div>
       <p class="lead">Sites and tools you can open. Dates are shown only where the record is clear.</p>
+    </div>
+    <div class="counts" aria-label="Counts of work listed on this page">
+      <div class="count"><b data-count="5">5</b><span>AI projects on this page</span></div>
+      <div class="count"><b data-count="13">13</b><span>builds you can open</span></div>
+      <div class="count"><b data-count="10">10</b><span>tools in the stack</span></div>
     </div>
     <div class="work-grid">
       <a class="work" href="https://pendulumwealth.co.za" target="_blank" rel="noopener">
@@ -404,6 +450,123 @@ a.card:hover{transform:translateY(-4px);border-color:var(--forest)}
     });
   }, { rootMargin: '-40% 0px -50% 0px' });
   sections.forEach((s) => spy.observe(s));
+
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const reveal = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add('in-view');
+      entry.target.querySelectorAll('[data-count]').forEach((el) => {
+        const end = Number(el.getAttribute('data-count'));
+        if (reduce) { el.textContent = String(end); return; }
+        const start = performance.now();
+        const tick = (now) => {
+          const p = Math.min(1, (now - start) / 700);
+          el.textContent = String(Math.round(end * p));
+          if (p < 1) requestAnimationFrame(tick);
+        };
+        requestAnimationFrame(tick);
+      });
+      reveal.unobserve(entry.target);
+    });
+  }, { threshold: 0.16 });
+  document.querySelectorAll('.sec').forEach((section) => reveal.observe(section));
+
+  const hero = document.getElementById('hero');
+  const canvas = document.getElementById('field');
+  const ctx = canvas.getContext('2d');
+  const portrait = document.getElementById('portrait');
+  const stage = document.getElementById('portraitStage');
+  const t = (1 + Math.sqrt(5)) / 2;
+  const verts = [[-1,t,0],[1,t,0],[-1,-t,0],[1,-t,0],[0,-1,t],[0,1,t],[0,-1,-t],[0,1,-t],[t,0,-1],[t,0,1],[-t,0,-1],[-t,0,1]];
+  const faces = [[0,11,5],[0,5,1],[0,1,7],[0,7,10],[0,10,11],[1,5,9],[5,11,4],[11,10,2],[10,7,6],[7,1,8],[3,9,4],[3,4,2],[3,2,6],[3,6,8],[3,8,9],[4,9,5],[2,4,11],[6,2,10],[8,6,7],[9,8,1]];
+  const edges = [];
+  const seen = new Set();
+  faces.forEach(([a,b,c]) => {
+    [[a,b],[b,c],[c,a]].forEach(([i,j]) => {
+      const k = i < j ? i + '-' + j : j + '-' + i;
+      if (!seen.has(k)) { seen.add(k); edges.push([i,j]); }
+    });
+  });
+  const particles = Array.from({ length: 42 }, () => ({
+    x: Math.random(), y: Math.random(), r: 0.6 + Math.random() * 1.4, s: 0.15 + Math.random() * 0.35
+  }));
+  let W = 0, H = 0, raf = 0, running = false, px = 0, py = 0;
+  function resize() {
+    const dpr = Math.min(devicePixelRatio || 1, 1.5);
+    W = hero.clientWidth; H = hero.clientHeight;
+    canvas.width = Math.max(1, Math.floor(W * dpr));
+    canvas.height = Math.max(1, Math.floor(H * dpr));
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  function project(x, y, z, ry, rx, cx, cy, scale) {
+    const x1 = x * Math.cos(ry) - z * Math.sin(ry);
+    const z1 = x * Math.sin(ry) + z * Math.cos(ry);
+    const y2 = y * Math.cos(rx) - z1 * Math.sin(rx);
+    const z2 = y * Math.sin(rx) + z1 * Math.cos(rx);
+    const p = scale / (z2 + 5.2);
+    return [cx + x1 * p, cy + y2 * p, z2];
+  }
+  function frame(now) {
+    const pr = portrait.getBoundingClientRect();
+    const hr = hero.getBoundingClientRect();
+    const cx = pr.left - hr.left + pr.width / 2;
+    const cy = pr.top - hr.top + pr.height / 2;
+    const scale = Math.max(pr.width, 220) * 1.85;
+    ctx.clearRect(0, 0, W, H);
+    particles.forEach((pt, i) => {
+      const x = ((pt.x + (reduce ? 0 : now / 40000) * pt.s) % 1) * W;
+      const y = (pt.y * H + Math.sin(now / 900 + i) * 6) % H;
+      ctx.fillStyle = i % 3 ? 'rgba(141,236,180,.45)' : 'rgba(255,245,224,.35)';
+      ctx.beginPath();
+      ctx.arc(x, y, pt.r, 0, Math.PI * 2);
+      ctx.fill();
+    });
+    const ry = (reduce ? 0.7 : now / 1600) + px * 0.55;
+    const rx = 0.45 + py * 0.35;
+    const pts = verts.map(([x,y,z]) => project(x, y, z, ry, rx, cx, cy, scale));
+    ctx.lineWidth = 1.45;
+    edges.forEach(([i,j]) => {
+      const a = pts[i], b = pts[j];
+      ctx.strokeStyle = (a[2] + b[2]) > 0 ? 'rgba(141,236,180,.9)' : 'rgba(255,245,224,.38)';
+      ctx.beginPath();
+      ctx.moveTo(a[0], a[1]);
+      ctx.lineTo(b[0], b[1]);
+      ctx.stroke();
+    });
+    if (running && !reduce) raf = requestAnimationFrame(frame);
+  }
+  function start() {
+    if (running) return;
+    running = true;
+    resize();
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(frame);
+  }
+  function stop() {
+    running = false;
+    cancelAnimationFrame(raf);
+  }
+  hero.addEventListener('pointermove', (e) => {
+    const r = hero.getBoundingClientRect();
+    px = (e.clientX - r.left) / r.width - 0.5;
+    py = (e.clientY - r.top) / r.height - 0.5;
+    if (!reduce && matchMedia('(hover:hover)').matches) {
+      portrait.style.transform = `rotateY(${px * 10}deg) rotateX(${-py * 8}deg)`;
+    }
+  });
+  hero.addEventListener('pointerleave', () => { portrait.style.transform = ''; });
+  portrait.addEventListener('animationend', () => { portrait.style.animation = 'none'; });
+  const heroIo = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => { if (entry.isIntersecting) start(); else stop(); });
+  }, { threshold: 0.04 });
+  heroIo.observe(hero);
+  addEventListener('resize', () => { if (running) resize(); });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) stop();
+    else if (hero.getBoundingClientRect().bottom > 0) start();
+  });
+  if (reduce) { resize(); frame(0); }
 
 })();
 </script>
