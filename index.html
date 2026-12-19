@@ -79,9 +79,8 @@ h1 span{display:block}
 .btn:hover{background:var(--mint)}
 .btn.ghost{background:transparent;color:var(--cream);border:1.5px solid rgba(255,245,224,.45)}
 .btn.ghost:hover{border-color:var(--mint);color:var(--mint);background:transparent}
-.stage{position:relative;height:min(68vh,560px);border-radius:28px;overflow:hidden;background:radial-gradient(circle at 50% 45%,rgba(141,236,180,.16),transparent 58%),#10183a;border:1px solid rgba(141,236,180,.2)}
-canvas#core{width:100%;height:100%;display:block}
-.stage-cap{position:absolute;left:16px;bottom:14px;font-family:"JetBrains Mono",ui-monospace,monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mint)}
+.hero-portrait{justify-self:end;width:min(100%,440px);margin:0;padding:7px;border-radius:999px 999px 34px 34px;background:linear-gradient(165deg,var(--mint) 0%,var(--green) 46%,#1c2d62 100%);box-shadow:0 28px 64px -30px rgba(0,0,0,.7)}
+.hero-portrait img{width:100%;height:auto;aspect-ratio:4/5.3;object-fit:cover;object-position:50% 16%;border-radius:999px 999px 28px 28px;border:3px solid var(--navy);background:#d9cbb0}
 
 .sec{padding:clamp(64px,10vh,112px) clamp(18px,4vw,48px)}
 .cream{background:var(--cream);color:var(--navy);color-scheme:light}
@@ -141,8 +140,9 @@ a.card:hover{transform:translateY(-4px);border-color:var(--forest)}
   .nav-links{display:none}
   .nav-links.open{display:flex;flex-direction:column;align-items:stretch;position:absolute;top:62px;left:12px;right:12px;background:#10183a;border:1px solid rgba(141,236,180,.25);border-radius:18px;padding:12px}
   .nav-links.open a{padding:12px}
-  .hero{grid-template-columns:1fr;min-height:auto;padding-top:28px}
-  .stage{height:220px}
+  .hero{grid-template-columns:1fr;min-height:auto;padding-top:20px;gap:18px}
+  .hero-portrait{order:-1;justify-self:center;width:min(68vw,260px)}
+  h1{font-size:clamp(44px,13vw,64px)}
   .ai-grid,.work-grid,.about{grid-template-columns:1fr}
   .card.feature{min-height:0}
 }
@@ -182,10 +182,9 @@ a.card:hover{transform:translateY(-4px);border-color:var(--forest)}
         <a class="btn ghost" href="mailto:robert@theboostnation.space?subject=CV%20request&amp;body=Hi%20Robert%2C%20please%20send%20me%20your%20CV.">Request CV</a>
       </div>
     </div>
-    <div class="stage">
-      <canvas id="core" aria-hidden="true"></canvas>
-      <p class="stage-cap">Personal signal</p>
-    </div>
+    <figure class="hero-portrait">
+      <img src="robert.jpg" width="880" height="1166" alt="Portrait of Robert Edumoh" decoding="async">
+    </figure>
   </section>
 
   <section class="sec cream" id="ai">
@@ -369,7 +368,6 @@ a.card:hover{transform:translateY(-4px);border-color:var(--forest)}
 
 <script>
 (() => {
-  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const btn = document.getElementById('menuBtn');
   const links = document.getElementById('navLinks');
   btn.addEventListener('click', () => {
@@ -407,103 +405,6 @@ a.card:hover{transform:translateY(-4px);border-color:var(--forest)}
   }, { rootMargin: '-40% 0px -50% 0px' });
   sections.forEach((s) => spy.observe(s));
 
-  const canvas = document.getElementById('core');
-  const ctx = canvas.getContext('2d', { alpha: true });
-  const t = (1 + Math.sqrt(5)) / 2;
-  const verts = [
-    [-1,t,0],[1,t,0],[-1,-t,0],[1,-t,0],
-    [0,-1,t],[0,1,t],[0,-1,-t],[0,1,-t],
-    [t,0,-1],[t,0,1],[-t,0,-1],[-t,0,1]
-  ];
-  const faces = [
-    [0,11,5],[0,5,1],[0,1,7],[0,7,10],[0,10,11],
-    [1,5,9],[5,11,4],[11,10,2],[10,7,6],[7,1,8],
-    [3,9,4],[3,4,2],[3,2,6],[3,6,8],[3,8,9],
-    [4,9,5],[2,4,11],[6,2,10],[8,6,7],[9,8,1]
-  ];
-  const edges = [];
-  const seen = new Set();
-  faces.forEach(([a,b,c]) => {
-    [[a,b],[b,c],[c,a]].forEach(([i,j]) => {
-      const k = i < j ? i + '-' + j : j + '-' + i;
-      if (!seen.has(k)) { seen.add(k); edges.push([i,j]); }
-    });
-  });
-  let W = 0, H = 0, raf = 0, running = false;
-  let px = 0, py = 0;
-  const stage = canvas.parentElement;
-  stage.addEventListener('pointermove', (e) => {
-    const r = stage.getBoundingClientRect();
-    px = ((e.clientX - r.left) / r.width - .5);
-    py = ((e.clientY - r.top) / r.height - .5);
-  });
-  function resize() {
-    const dpr = Math.min(devicePixelRatio || 1, 1.5);
-    W = stage.clientWidth; H = stage.clientHeight;
-    canvas.width = Math.max(1, Math.floor(W * dpr));
-    canvas.height = Math.max(1, Math.floor(H * dpr));
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  }
-  function project(x, y, z, ry, rx) {
-    const cy = Math.cos(ry), sy = Math.sin(ry);
-    const x1 = x * cy - z * sy, z1 = x * sy + z * cy;
-    const cx = Math.cos(rx), sx = Math.sin(rx);
-    const y2 = y * cx - z1 * sx, z2 = y * sx + z1 * cx;
-    const p = 360 / (z2 + 5.4);
-    return [W / 2 + x1 * p, H / 2 + y2 * p, z2];
-  }
-  function frame(now) {
-    const ang = reduce ? 0.6 : now / 1400;
-    const ry = ang + px * 0.6;
-    const rx = 0.5 + py * 0.4;
-    ctx.clearRect(0, 0, W, H);
-    const glow = ctx.createRadialGradient(W/2, H/2, 20, W/2, H/2, Math.min(W,H)*0.48);
-    glow.addColorStop(0, 'rgba(141,236,180,.18)');
-    glow.addColorStop(1, 'rgba(141,236,180,0)');
-    ctx.fillStyle = glow;
-    ctx.fillRect(0, 0, W, H);
-    const pts = verts.map(([x,y,z]) => project(x, y, z, ry, rx));
-    ctx.lineWidth = 1.25;
-    edges.forEach(([i,j]) => {
-      const a = pts[i], b = pts[j];
-      const depth = (a[2] + b[2]) / 2;
-      ctx.strokeStyle = depth > 0 ? 'rgba(141,236,180,.9)' : 'rgba(255,245,224,.35)';
-      ctx.beginPath();
-      ctx.moveTo(a[0], a[1]);
-      ctx.lineTo(b[0], b[1]);
-      ctx.stroke();
-    });
-    ctx.fillStyle = '#FFF5E0';
-    pts.forEach((p) => {
-      ctx.globalAlpha = p[2] > 0 ? 1 : .45;
-      ctx.beginPath();
-      ctx.arc(p[0], p[1], p[2] > 0 ? 2.4 : 1.4, 0, Math.PI * 2);
-      ctx.fill();
-    });
-    ctx.globalAlpha = 1;
-    if (running && !reduce) raf = requestAnimationFrame(frame);
-  }
-  function start() {
-    if (running) return;
-    running = true;
-    resize();
-    cancelAnimationFrame(raf);
-    raf = requestAnimationFrame(frame);
-  }
-  function stop() {
-    running = false;
-    cancelAnimationFrame(raf);
-  }
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => { if (entry.isIntersecting) start(); else stop(); });
-  }, { threshold: 0.05 });
-  io.observe(stage);
-  addEventListener('resize', () => { if (running) resize(); });
-  document.addEventListener('visibilitychange', () => {
-    if (document.hidden) stop();
-    else if (stage.getBoundingClientRect().bottom > 0) start();
-  });
-  if (reduce) { resize(); frame(0); }
 })();
 </script>
 </body>
